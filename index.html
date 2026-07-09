@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Hero Choices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0E1830; --panel:#1A2947; --panel2:#22345A;
+  --signal:#FFC93C; --good:#3FCB6E; --oops:#F26D6D;
+  --ink:#F3F0E8; --dim:#9FB0CF;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--night);color:var(--ink);
+  font-family:'Nunito',system-ui,sans-serif;min-height:100%;overflow-x:hidden;}
+body{background-image:radial-gradient(rgba(255,255,255,.05) 1.5px,transparent 1.6px);
+  background-size:22px 22px;}
+.disp{font-family:'Bangers','Nunito',cursive;letter-spacing:.04em;font-weight:400;}
+#app{max-width:620px;margin:0 auto;padding:14px 12px 40px;}
+button{font-family:inherit;cursor:pointer;}
+
+/* ============ HOME ============ */
+.hero-head{text-align:center;margin:6px 0 2px;position:relative;}
+.hero-head h1{font-size:54px;margin:0;color:var(--signal);text-shadow:3px 3px 0 #000;
+  line-height:1;animation:titlebounce 2.4s ease-in-out infinite;}
+@keyframes titlebounce{0%,100%{transform:scale(1) rotate(-1deg);}50%{transform:scale(1.04) rotate(1deg);}}
+.hero-head p{margin:6px 0 0;color:var(--dim);font-weight:900;font-size:16px;}
+.rankbar{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap;}
+.pill{background:var(--panel);border:3px solid var(--signal);border-radius:999px;
+  padding:6px 16px;font-weight:900;font-size:15px;color:var(--signal);}
+.pill.rank{background:var(--signal);color:#000;border-color:#000;box-shadow:3px 3px 0 #000;}
+.voicebtn{background:var(--panel);border:3px solid #000;box-shadow:3px 3px 0 #000;
+  border-radius:999px;padding:6px 14px;font-size:18px;color:var(--ink);font-weight:900;}
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.ctx-tile{background:var(--panel);border:3px solid #000;border-radius:14px;
+  box-shadow:4px 4px 0 #000;padding:12px 6px 10px;text-align:center;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .1s;}
+.ctx-tile:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000;}
+.ctx-tile .em{font-size:38px;line-height:1;animation:idlebob 3s ease-in-out infinite;}
+.ctx-tile:nth-child(2n) .em{animation-delay:.7s;}
+.ctx-tile:nth-child(3n) .em{animation-delay:1.4s;}
+@keyframes idlebob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+.ctx-tile .nm{font-size:13px;font-weight:900;}
+.ctx-tile .st{font-size:12px;color:var(--signal);font-weight:900;}
+.ctx-tile.done{border-color:var(--good);}
+.ctx-tile.done .st::after{content:" 🏆";}
+
+/* ============ PLAY ============ */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;}
+.backbtn{background:var(--panel);border:3px solid #000;border-radius:10px;
+  box-shadow:3px 3px 0 #000;color:var(--ink);font-weight:900;font-size:15px;padding:8px 12px;}
+.progress-wrap{flex:1;height:16px;background:var(--panel);border:2px solid #000;
+  border-radius:999px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--signal);transition:width .3s;}
+.starcount{font-weight:900;color:var(--signal);font-size:15px;white-space:nowrap;}
+.situ-title{background:var(--panel2);border:3px solid #000;border-radius:14px;
+  box-shadow:4px 4px 0 #000;padding:12px 14px;text-align:center;margin-bottom:14px;position:relative;}
+.situ-title .ctxname{color:var(--signal);font-size:15px;letter-spacing:.08em;margin:0 0 2px;
+  text-transform:uppercase;font-family:'Bangers',cursive;}
+.situ-title h2{margin:0;font-size:23px;font-weight:900;line-height:1.25;}
+.hearbtn{margin-top:8px;background:var(--signal);color:#000;border:3px solid #000;
+  border-radius:999px;padding:6px 18px;font-weight:900;font-size:15px;box-shadow:3px 3px 0 #000;}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:460px){.choices{grid-template-columns:1fr;}}
+.choice{background:var(--panel);border:4px solid #000;border-radius:16px;
+  box-shadow:5px 5px 0 #000;padding:0;text-align:center;color:var(--ink);overflow:hidden;
+  display:flex;flex-direction:column;transition:transform .1s;position:relative;}
+.choice:active{transform:translate(2px,2px);box-shadow:3px 3px 0 #000;}
+.choice.out{opacity:.3;pointer-events:none;filter:grayscale(1);}
+.choice.pulse{border-color:var(--signal);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.03);}}
+
+/* --- the stage (scene) --- */
+.stage{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;background:#183055;}
+.stage svg.bg{position:absolute;inset:0;width:100%;height:100%;}
+.actor{position:absolute;line-height:1;user-select:none;pointer-events:none;
+  filter:drop-shadow(2px 3px 2px rgba(0,0,0,.4));}
+.hero-actor{font-size:56px;bottom:6%;left:8%;z-index:3;}
+.mood{position:absolute;font-size:22px;top:-12px;right:-14px;z-index:4;}
+.ntag{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-family:'Nunito',sans-serif;font-size:10px;font-weight:900;letter-spacing:.06em;background:var(--signal);color:#000;border:2px solid #000;border-radius:8px;padding:1px 7px;white-space:nowrap;}
+.props{position:absolute;right:8%;bottom:10%;font-size:44px;z-index:2;display:flex;gap:2px;}
+.fx{position:absolute;font-size:30px;z-index:5;opacity:0;}
+/* behavior animations */
+.a-impact{animation:impact .5s ease-in-out infinite;}
+@keyframes impact{0%,100%{transform:translateX(0) rotate(0);}25%{transform:translateX(10px) rotate(8deg);}50%{transform:translateX(-4px) rotate(-4deg);}}
+.a-impact ~ .fx.boom{opacity:1;animation:boom .5s ease-in-out infinite;right:26%;bottom:34%;}
+@keyframes boom{0%,100%{transform:scale(.6);opacity:.3;}50%{transform:scale(1.3);opacity:1;}}
+.a-panic{animation:panic .35s linear infinite;}
+@keyframes panic{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+.a-panic ~ .fx.waves{opacity:1;animation:waves 1s ease-out infinite;left:30%;top:12%;}
+@keyframes waves{0%{transform:scale(.5);opacity:1;}100%{transform:scale(1.6);opacity:0;}}
+.a-zoom{animation:zoom 1.4s linear infinite;}
+@keyframes zoom{0%{transform:translateX(-10px);}50%{transform:translateX(70px) scaleX(1);}51%{transform:translateX(70px) scaleX(-1);}100%{transform:translateX(-10px) scaleX(-1);}}
+.a-fling .props,.props.a-fling{animation:fling 1s ease-in-out infinite;}
+@keyframes fling{0%{transform:translateY(0) rotate(0);}40%{transform:translateY(-34px) rotate(30deg);}70%{transform:translateY(4px) rotate(60deg);}100%{transform:translateY(0) rotate(0);}}
+.a-grab{animation:grab .7s ease-in-out infinite;}
+@keyframes grab{0%,100%{transform:translateX(0);}40%{transform:translateX(26px) scale(1.06);}60%{transform:translateX(26px) scale(1.06);}}
+.a-climb{animation:climb 1s ease-in-out infinite;}
+@keyframes climb{0%,100%{transform:translateY(0);}50%{transform:translateY(-26px);}}
+.a-sneak{animation:sneak 1.6s ease-in-out infinite;}
+@keyframes sneak{0%,100%{transform:translateX(0);opacity:1;}50%{transform:translateX(-18px);opacity:.35;}}
+.a-calm{animation:calmbob 2.4s ease-in-out infinite;}
+@keyframes calmbob{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.a-talk{animation:calmbob 2s ease-in-out infinite;}
+.a-talk ~ .fx.chat{opacity:1;animation:chatpulse 1.2s ease-in-out infinite;left:28%;top:14%;}
+@keyframes chatpulse{0%,100%{transform:scale(.9);}50%{transform:scale(1.15);}}
+.a-kind{animation:calmbob 2s ease-in-out infinite;}
+.a-kind ~ .fx.heart{opacity:1;animation:heartfloat 1.6s ease-in-out infinite;right:34%;top:16%;}
+@keyframes heartfloat{0%{transform:translateY(6px) scale(.8);opacity:.4;}60%{transform:translateY(-8px) scale(1.1);opacity:1;}100%{transform:translateY(-16px) scale(.9);opacity:0;}}
+.a-tidy{animation:tidy 1.2s ease-in-out infinite;}
+@keyframes tidy{0%,100%{transform:rotate(0);}30%{transform:rotate(-8deg) translateY(2px);}60%{transform:rotate(6deg);}}
+/* label bubble under stage */
+.lb{font-size:17px;font-weight:900;line-height:1.3;padding:10px 10px 12px;
+  background:var(--panel);}
+.lb .tap{display:block;font-size:11px;color:var(--dim);margin-top:3px;font-weight:700;letter-spacing:.06em;}
+.hintline{text-align:center;color:var(--dim);font-weight:800;margin-top:14px;font-size:15px;}
+
+/* ============ VERDICT ============ */
+.overlay{position:fixed;inset:0;background:rgba(6,10,22,.9);display:flex;
+  align-items:center;justify-content:center;padding:18px;z-index:50;}
+.splash{width:100%;max-width:430px;border:5px solid #000;border-radius:20px;
+  box-shadow:8px 8px 0 #000;padding:22px 18px 20px;text-align:center;position:relative;
+  overflow:hidden;animation:pop .35s cubic-bezier(.2,1.6,.4,1);}
+@keyframes pop{from{transform:scale(.4);opacity:0;}to{transform:scale(1);opacity:1;}}
+.splash.good{background:var(--good);color:#08240F;}
+.splash.bad{background:var(--oops);color:#3A0B0B;}
+.splash .face{font-size:64px;animation:facejump .8s ease-in-out infinite;}
+@keyframes facejump{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-10px) rotate(3deg);}}
+.splash .word{font-family:'Bangers',cursive;font-size:46px;line-height:1;margin-top:4px;
+  text-shadow:3px 3px 0 rgba(0,0,0,.2);}
+.splash .why{font-size:21px;font-weight:900;margin:12px 0 0;line-height:1.45;}
+.splash .streak{font-size:19px;font-weight:900;margin-top:8px;}
+.splash .btn{margin-top:16px;background:#000;color:#fff;border:none;border-radius:12px;
+  padding:14px 30px;font-size:20px;font-weight:900;box-shadow:4px 4px 0 rgba(0,0,0,.3);}
+.confetti{position:absolute;top:-10px;font-size:18px;animation:fall 1.6s linear infinite;}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(340px) rotate(360deg);opacity:0;}}
+
+/* ============ FINISH ============ */
+.finish{background:var(--panel2);border:4px solid var(--signal);border-radius:20px;
+  box-shadow:6px 6px 0 #000;padding:30px 20px;text-align:center;margin-top:26px;position:relative;overflow:hidden;}
+.finish .big{font-size:70px;animation:facejump 1s ease-in-out infinite;}
+.finish h2{font-family:'Bangers',cursive;color:var(--signal);font-size:40px;margin:8px 0;}
+.finish p{font-size:19px;font-weight:900;margin:6px 0;}
+.finish .btn{margin-top:16px;background:var(--signal);color:#000;border:3px solid #000;
+  border-radius:12px;padding:14px 28px;font-size:19px;font-weight:900;box-shadow:4px 4px 0 #000;}
+
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =============== DATA =============== */
+const DATA = [{"name":"Home","icon":"🏠","s":[{"t":"I feel angry.","r":["😮‍💨","I take a deep breath","Breathing calms my body. I can say: I am angry."],"w":["👊","I hit my family","Hitting hurts. My family feels sad."]},{"t":"I do not like this food.","r":["🙅","I say: No, thank you","Kind words work. Mama understands me."],"w":["🍽️💥","I throw the plate","Throwing breaks things. It scares people."]},{"t":"I want the TV remote.","r":["🙋","I say: My turn, please","Asking works. I get a turn."],"w":["✊📺","I grab the remote","Grabbing is not fair. People feel upset."]},{"t":"I feel sad.","r":["🤗","I ask for a hug","A hug helps me. Family loves me."],"w":["😱","I scream very loud","Screaming hurts ears. Nobody knows why I scream."]},{"t":"My toys are on the floor.","r":["🧸📦","I put toys in the box","Clean room feels good. I find toys fast."],"w":["🧸🧸","I leave the mess","Someone can fall. Toys get lost."]},{"t":"It is bedtime.","r":["🪥🛏️","I brush teeth and sleep","Sleep makes me strong. Tomorrow is fun."],"w":["🎮","I keep playing games","No sleep, tired hero. Tired is hard."]},{"t":"Someone is sleeping.","r":["🤫","I walk quietly","Quiet is kind. Sleep is important."],"w":["📢","I make loud noise","Noise wakes them up. They feel upset."]},{"t":"My hands are dirty before eating.","r":["🧼","I wash hands with soap","Clean hands keep me healthy."],"w":["🍕🦠","I eat with dirty hands","Germs make my tummy sick."]},{"t":"I want water.","r":["🗣️💧","I say: I want water, please","Words work fast. I get water."],"w":["😭","I cry and point","Crying is slow. Words are faster."]},{"t":"The door is closed.","r":["✊🚪","I knock and wait","Knocking is polite. The door opens."],"w":["💥🚪","I bang on the door","Banging is scary. It can break the door."]},{"t":"My brother is talking.","r":["⏳","I wait, then I talk","Waiting is fair. Then people listen to me."],"w":["🗯️","I shout over him","Shouting stops his words. He feels upset."]},{"t":"I spilled the juice.","r":["🧻","I tell Mama and help clean","Telling is brave. We clean it together."],"w":["🙈","I hide the spill","Hiding makes it worse. Someone can slip."]}]},{"name":"School","icon":"🏫","s":[{"t":"The teacher is talking.","r":["👂","I listen quietly","Listening helps me learn."],"w":["🗣️","I talk loudly","Nobody can hear the teacher."]},{"t":"I know the answer.","r":["🙋","I raise my hand","The teacher sees me. Then I answer."],"w":["📣","I shout the answer","Shouting is not fair. Everyone wants a turn."]},{"t":"I want my friend's pencil.","r":["🙏✏️","I say: Can I borrow it?","Asking is kind. Friends share."],"w":["✊✏️","I take it","Taking makes friends sad."]},{"t":"We line up at the door.","r":["🚶🚶","I wait in the line","Lines keep everyone safe."],"w":["🤜","I push my friends","Pushing hurts. Someone can fall."]},{"t":"The work is hard.","r":["🙋📄","I say: Help me, please","Asking for help is smart."],"w":["📄💥","I rip the paper","Ripping does not help. The work stays hard."]},{"t":"Break time is finished.","r":["🚶🏫","I go back to class","Going back keeps my day good."],"w":["⚽","I keep playing","The class waits. I miss learning."]},{"t":"My friend falls down.","r":["🤝","I help my friend up","Helping is a hero move."],"w":["😂","I laugh at him","Laughing hurts feelings."]},{"t":"I need the toilet.","r":["🙋🚻","I ask the teacher","Asking keeps me safe. The teacher knows."],"w":["🚪💨","I leave without asking","The teacher worries. Nobody knows where I am."]},{"t":"It is my classmate's turn.","r":["⏳🎲","I wait for my turn","Waiting is strong. My turn comes."],"w":["✊🎲","I grab the game","Grabbing stops the fun."]},{"t":"A new classmate arrives.","r":["👋","I say: Hello, my name is...","Saying hello makes friends."],"w":["😒","I look away","He feels alone. No new friend."]},{"t":"The lesson is finished.","r":["📚🎒","I put books in my bag","My books stay safe and ready."],"w":["📚💥","I throw my books","Books break. I lose my pages."]}]},{"name":"Mall","icon":"🛍️","s":[{"t":"I want a toy.","r":["🙏🧸","I ask nicely one time","Asking is calm. Sometimes yes, sometimes no."],"w":["😭🧸","I scream and cry","Screaming does not get toys."]},{"t":"I walk with my family.","r":["👨‍👦","I stay close to family","Close means safe. We stay together."],"w":["🏃💨","I run away alone","Alone is not safe. Family gets scared."]},{"t":"I am in the elevator.","r":["1️⃣","I press one button","One button. We go to our floor."],"w":["🔢","I press all buttons","The elevator stops everywhere. People get upset."]},{"t":"A loud sound happens.","r":["🙉🗣️","I cover ears and tell Baba","Covering helps. Baba helps me."],"w":["😱🏃","I scream and run","Running is not safe. I can get lost."]},{"t":"I am on the escalator.","r":["🤚","I hold the rail and stand","Holding keeps me safe."],"w":["🤸","I play on the escalator","Playing here is dangerous. I can fall."]},{"t":"People are waiting in line.","r":["🚶🚶🚶","I wait behind people","Waiting is fair. My turn comes."],"w":["🏃➡️","I cut the line","Cutting is not fair. People get angry."]},{"t":"I cannot find my family.","r":["🧍🦺","I stand still and find security","Standing still helps. Security calls my family."],"w":["🏃🏃","I run everywhere","Running makes me more lost."]},{"t":"I am in the food court.","r":["🍟😋","I eat my own food","My food is for me. Yummy and polite."],"w":["🫳🍔","I touch other people's food","Their food is theirs. It is not clean."]},{"t":"I see toys in the shop.","r":["👀","I look with my eyes","Looking is free. The toy stays nice."],"w":["📦✂️","I open the boxes","The shop must sell them. Opening breaks them."]},{"t":"The doors open by themselves.","r":["🚶🚪","I walk through and keep going","Walking through is safe."],"w":["🕺🚪","I play in the doors","Doors can close on me. People cannot pass."]},{"t":"I want to go home.","r":["🗣️🏠","I say: I want to go home","Words tell my family. They understand."],"w":["🛌😫","I lie on the floor","The floor is dirty. Nobody understands why."]}]},{"name":"Street","icon":"🚦","s":[{"t":"I want to cross the road.","r":["🛑👀","I stop, look, and hold hands","Stop and look keeps me alive."],"w":["🏃🚗","I run across the road","Cars are fast. Running is very dangerous."]},{"t":"The light shows a red man.","r":["🔴🧍","I wait for the green man","Green man means safe to cross."],"w":["🔴🏃","I cross now","Red means cars are coming."]},{"t":"My ball rolls to the street.","r":["🧍🗣️","I stop and ask an adult","The adult gets the ball safely."],"w":["🏃⚽","I chase the ball","Cars cannot see me. Very dangerous."]},{"t":"A stranger offers me candy.","r":["🙅🏃‍♂️","I say no and go to family","My family keeps me safe. I tell Baba."],"w":["🚶🍬","I go with the stranger","Strangers are not safe. Never go with them."]},{"t":"I am walking outside.","r":["🚶🛤️","I walk on the sidewalk","The sidewalk is for people."],"w":["🚶🛣️","I walk in the road","The road is for cars."]},{"t":"A car horn beeps loudly.","r":["🧍🙉","I stay still and cover ears","Still is safe. The sound will stop."],"w":["🏃🛣️","I run into the road","Running near cars is dangerous."]},{"t":"I have trash in my hand.","r":["🗑️","I put it in the bin","Bins keep our street clean."],"w":["🗑️❌","I throw it on the street","The street gets dirty. Someone must clean it."]},{"t":"I see a cat.","r":["👀🐈","I look, I do not touch","Looking is safe. The cat is happy."],"w":["✊🐈","I pull its tail","The cat feels pain. It can scratch me."]},{"t":"I wait for the car.","r":["🧍⬅️","I stand back from the road","Standing back keeps me safe."],"w":["🧍🛣️","I stand on the road edge","Cars pass very close. I can get hurt."]},{"t":"The neighbor says hello.","r":["👋😊","I say: Hello","Saying hello is friendly."],"w":["😶🚶","I walk away silent","He feels ignored. Hello is easy."]},{"t":"It is dark outside.","r":["🏠👨‍👦","I stay near home and family","Near family is safe at night."],"w":["🌙🚶","I walk far alone","Alone in the dark is not safe."]}]},{"name":"Building","icon":"🏢","s":[{"t":"The elevator arrives.","r":["🚪➡️🧍","I let people out first","Out first, then in. Easy and polite."],"w":["🧍🚪","I block the door","People cannot get out."]},{"t":"I go down the stairs.","r":["🤚🪜","I hold the rail, one step","One step at a time is safe."],"w":["🤸🪜","I jump down the stairs","Jumping can break my leg."]},{"t":"I pass the neighbor's door.","r":["🚶🤫","I walk past quietly","Quiet is kind to neighbors."],"w":["✊🚪","I bang on their doors","Banging scares people inside."]},{"t":"I am in the corridor.","r":["🚶","I walk quietly","The corridor is shared. Quiet is kind."],"w":["🏃📢","I run and shout","People inside hear the noise."]},{"t":"The elevator is full.","r":["⏳🛗","I wait for the next one","The next one comes fast."],"w":["🤜🛗","I push inside","Pushing hurts people. Too heavy is not safe."]},{"t":"The fire alarm rings.","r":["👨‍👦🚶","I go with family and walk out","Together and walking is the safe way."],"w":["🙈🛏️","I hide alone","Nobody can find me. Hiding is dangerous."]},{"t":"I have a garbage bag.","r":["🗑️","I put it in the garbage room","The building stays clean."],"w":["🛍️🚪","I leave it in the corridor","It smells bad. Neighbors feel upset."]},{"t":"Someone carries heavy bags.","r":["🚪🤝","I hold the door open","Helping is a hero move."],"w":["🤜🚶","I push past them","They can drop the bags."]},{"t":"I am in the elevator alone.","r":["1️⃣🛗","I press my floor only","My floor only. Fast and easy."],"w":["🔢🛗","I press all the floors","The elevator stops everywhere."]},{"t":"I want to play ball.","r":["⚽🏞️","I play in the playground","The playground is for playing."],"w":["⚽🏢","I play in the corridor","The ball hits doors and walls."]}]},{"name":"Sport Club","icon":"⚽","s":[{"t":"The coach is talking.","r":["🧍👂","I stand and listen","Listening helps me play well."],"w":["🏃💨","I run away","I miss the game plan. Coach worries."]},{"t":"I wait for the equipment.","r":["🚶🚶","I wait in the line","Everyone gets a turn."],"w":["🤜","I push the others","Pushing hurts. It is not fair."]},{"t":"I lose the game.","r":["🤝","I say: Good game","Losing is okay. Next game I try again."],"w":["💥","I throw things","Throwing is dangerous. The fun stops."]},{"t":"My teammate scores a goal.","r":["👏","I clap for my teammate","Clapping makes the team strong."],"w":["😠","I get angry","His goal helps our team."]},{"t":"It is water break.","r":["🚰","I drink my own bottle","My bottle is clean and mine."],"w":["✊🍼","I take someone's bottle","His bottle is his. Germs spread."]},{"t":"I feel very tired.","r":["🗣️😮‍💨","I say: I need a rest","Words get me a rest fast."],"w":["🛌😫","I lie down and scream","Nobody knows what I need."]},{"t":"I have the ball a long time.","r":["🤾➡️","I pass the ball","Passing makes the game fun for all."],"w":["✊⚽","I keep it always","Nobody else can play."]},{"t":"I am in the changing room.","r":["👕🎒","I put clothes in my bag","My clothes stay clean and found."],"w":["👕🪣","I leave clothes on the floor","Clothes get lost and dirty."]},{"t":"Someone bumps into me.","r":["🗣️","I say: Please be careful","Words fix it. It was a mistake."],"w":["🤜","I hit back","Hitting makes it a fight."]},{"t":"The exercise is hard.","r":["🔁💪","I try again slowly","Trying again makes me stronger."],"w":["🗯️🚪","I quit and shout","Quitting keeps it hard forever."]},{"t":"The session is finished.","r":["👋🧹","I help pack and say goodbye","Helping and goodbye end the day well."],"w":["⚽🏃","I keep playing alone","Everyone waits for me."]}]},{"name":"Supermarket","icon":"🛒","s":[{"t":"I walk with the cart.","r":["🚶🛒","I walk beside the cart","Beside the cart is safe."],"w":["🧍‍♂️🛒","I ride inside the cart","The cart can fall. I am too big."]},{"t":"I see the fruit.","r":["🍎1️⃣","I touch only what we buy","The fruit stays fresh for everyone."],"w":["🤏🍑","I squeeze all the fruit","Squeezed fruit gets ruined."]},{"t":"I want chocolate.","r":["🙏🍫","I ask first, pay first","We pay first. Then it is mine."],"w":["😋🍫","I open it and eat","It is not paid. That is taking."]},{"t":"There is a checkout line.","r":["🚶🚶","I wait in the line","My turn comes soon."],"w":["🏃➡️","I push to the front","People waited first. It is not fair."]},{"t":"I pay the cashier.","r":["💵⏳","I pay, wait, say thank you","Pay, take change, thank you. Done!"],"w":["✊💵","I grab the change and run","Waiting for change is part of paying."]},{"t":"I put jars in the cart.","r":["🫙🤲","I put them in gently","Gentle hands keep glass safe."],"w":["🫙💥","I throw them in","Glass breaks. It can cut someone."]},{"t":"I take from the shelf.","r":["1️⃣🫴","I take one item","One item. The shelf stays tidy."],"w":["📦📦","I pull items down","Things fall and break."]},{"t":"I open the freezer.","r":["🧊➡️🚪","I take it and close the door","Open, take, close. The food stays cold."],"w":["🧗🧊","I climb inside","The freezer is dangerous and cold."]},{"t":"The cashier says hello.","r":["👋","I say: Hello","Hello is friendly and easy."],"w":["😶","I look away","She feels ignored."]},{"t":"My snack is sold out.","r":["🤷🗣️","I say: Okay, next time","Sold out happens. Next time we find it."],"w":["😱","I scream","Screaming does not bring the snack."]},{"t":"The basket is heavy.","r":["🙋🧺","I say: Help me, please","Asking gets help fast."],"w":["🧺😤","I drag it and get angry","Angry does not make it light. Words do."]}]},{"name":"Playground","icon":"🛝","s":[{"t":"The swing is taken.","r":["⏳","I wait for my turn","Heroes wait. Waiting is strong."],"w":["🤜","I push the child off","Pushing hurts. The child cries."]},{"t":"I want to slide.","r":["🪜🛝","I use the ladder, then slide","Up the ladder, down the slide. Safe!"],"w":["🧗🛝","I climb up the slide","Someone slides down. We crash."]},{"t":"Small kids are near me.","r":["🚶🧒","I play carefully near them","Careful play keeps small kids safe."],"w":["🏃💨","I run fast into them","Small kids fall easily. They get hurt."]},{"t":"I want to join a game.","r":["🗣️⚽","I ask: Can I play?","Asking works. Kids say yes."],"w":["✊⚽","I grab their ball","Grabbing stops the game. Kids get upset."]},{"t":"I am in the sand.","r":["🏰","I dig and build","Building is fun for everyone."],"w":["🫳💨","I throw sand","Sand hurts eyes."]},{"t":"Someone is mean to me.","r":["🚶🗣️","I walk away and tell an adult","Adults help me. Walking away is strong."],"w":["🤜","I hit them","Hitting makes two problems."]},{"t":"My turn is finished.","r":["🤝","I give the next child a turn","Sharing turns makes friends."],"w":["✊","I stay on the swing","Other kids wait and wait."]},{"t":"I fall down.","r":["💪🗣️","I get up and say: I am okay","Getting up is a hero move."],"w":["😱⏰","I scream a long time","A small fall needs small words."]},{"t":"Kids want the toys.","r":["🤲🧸","I share one toy","Sharing makes the game bigger."],"w":["✊🧸","I take all the toys","Nobody can play with me."]},{"t":"It is time to go home.","r":["👋","I say: Okay, bye bye","Going home nicely means coming back."],"w":["🏃🙈","I run and hide","Family worries and searches."]},{"t":"I drink from the fountain.","r":["💧🚶","I drink, then step back","Drink and move. Others can drink."],"w":["💦😝","I spit the water","Spitting spreads germs."]}]},{"name":"Swimming Pool","icon":"🏊","s":[{"t":"The floor is wet.","r":["🚶💧","I walk slowly","Slow feet do not slip."],"w":["🏃💧","I run on the wet floor","Wet floor is slippery. I can fall hard."]},{"t":"I want to jump in.","r":["👀💦","I look first, then jump","Looking first keeps everyone safe."],"w":["🤸🧍","I jump on someone","Jumping on people hurts them."]},{"t":"A boy is on the ladder.","r":["⏳🪜","I wait for my turn","Heroes wait. My turn comes."],"w":["✊🪜","I pull him down","Pulling is dangerous in water."]},{"t":"I want to splash.","r":["💦➡️","I splash away from people","Splashing away is fun and kind."],"w":["💦😖","I splash faces","Water in eyes hurts."]},{"t":"I see the deep water.","r":["🙋🌊","I ask first and stay safe","Deep water needs an adult. Asking first."],"w":["🏊🌊","I go alone to the deep end","Deep water alone is very dangerous."]},{"t":"The whistle blows.","r":["🧍👂","I stop and listen","The whistle means important news."],"w":["🏊","I keep swimming","I miss the safety message."]},{"t":"I want goggles like his.","r":["🙏🥽","I ask: Can I borrow, please?","Asking is kind. Maybe he says yes."],"w":["✊🥽","I take his goggles","Taking makes him upset."]},{"t":"I arrive at the pool.","r":["🚿","I shower first","Showering keeps the pool clean."],"w":["🏊💨","I skip the shower and jump","The pool gets dirty for everyone."]},{"t":"I need the toilet.","r":["🚻","I get out and use the toilet","The toilet is the right place."],"w":["🏊🚽","I pee in the pool","The water gets dirty. Everyone swims in it."]},{"t":"The lifeguard talks to me.","r":["🧍👂","I stop and listen","The lifeguard keeps me safe."],"w":["🏊💨","I swim away","I miss the safety words."]},{"t":"A kid is in my way.","r":["🗣️","I say: Excuse me","Words open the way."],"w":["🤜","I push him","Pushing in water is dangerous."]},{"t":"It is time to leave.","r":["1️⃣🦘","One more jump, then out","One jump, then home. Coming back tomorrow!"],"w":["😭🏊","I cry and refuse","Crying makes leaving slow and sad."]}]}];
+
+/* =============== SCENE BACKGROUNDS (one per place) =============== */
+const SKY="#1E3A66", FLOOR="#2B4573", ACC="#FFC93C";
+const BG = {
+"Home":`<svg class="bg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#31456F"/><rect y="150" width="320" height="50" fill="#24365C"/><rect x="20" y="30" width="70" height="60" rx="4" fill="#8FB7E8"/><rect x="52" y="30" width="6" height="60" fill="#24365C"/><rect x="20" y="57" width="70" height="6" fill="#24365C"/><rect x="200" y="90" width="100" height="60" rx="10" fill="#C0653F"/><rect x="195" y="80" width="20" height="70" rx="8" fill="#A85535"/><rect x="285" y="80" width="20" height="70" rx="8" fill="#A85535"/><rect x="140" y="40" width="34" height="70" fill="#6B4A2F"/><circle cx="157" cy="36" r="16" fill="${ACC}"/></svg>`,
+"School":`<svg class="bg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#3A5077"/><rect y="150" width="320" height="50" fill="#2B4066"/><rect x="60" y="25" width="200" height="80" rx="6" fill="#1E4B3A"/><rect x="60" y="25" width="200" height="80" rx="6" fill="none" stroke="#C9A15C" stroke-width="6"/><line x1="80" y1="50" x2="180" y2="50" stroke="#EDE6D2" stroke-width="4"/><line x1="80" y1="70" x2="150" y2="70" stroke="#EDE6D2" stroke-width="4"/><rect x="230" y="120" width="70" height="34" rx="4" fill="#B98B4E"/><rect x="236" y="154" width="8" height="26" fill="#8A6437"/><rect x="286" y="154" width="8" height="26" fill="#8A6437"/></svg>`,
+"Mall":`<svg class="bg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#37507E"/><rect y="155" width="320" height="45" fill="#DCD6C8"/><rect x="15" y="35" width="90" height="120" rx="6" fill="#5A79AB"/><rect x="30" y="55" width="60" height="70" fill="#A7C4EA"/><rect x="25" y="38" width="70" height="14" rx="4" fill="${ACC}"/><rect x="215" y="35" width="90" height="120" rx="6" fill="#7A5AAB"/><rect x="230" y="55" width="60" height="70" fill="#D5C1F0"/><rect x="225" y="38" width="70" height="14" rx="4" fill="#F26D6D"/><circle cx="160" cy="30" r="12" fill="#FFE9A8"/></svg>`,
+"Street":`<svg class="bg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#27406B"/><rect x="10" y="20" width="60" height="90" fill="#3A5580"/><rect x="90" y="10" width="50" height="100" fill="#486390"/><rect x="250" y="25" width="55" height="85" fill="#3A5580"/><rect y="120" width="320" height="80" fill="#37424F"/><g fill="#EDE6D2"><rect x="30" y="130" width="26" height="60"/><rect x="80" y="130" width="26" height="60"/><rect x="130" y="130" width="26" height="60"/><rect x="180" y="130" width="26" height="60"/><rect x="230" y="130" width="26" height="60"/></g><rect x="290" y="60" width="8" height="60" fill="#222"/><rect x="282" y="34" width="24" height="34" rx="6" fill="#222"/><circle cx="294" cy="44" r="6" fill="#F26D6D"/><circle cx="294" cy="58" r="6" fill="#3FCB6E"/></svg>`,
+"Building":`<svg class="bg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#33486F"/><rect y="150" width="320" height="50" fill="#4A5A78"/><rect x="120" y="30" width="80" height="120" rx="4" fill="#8C97A8"/><rect x="124" y="34" width="35" height="116" fill="#AEB9C9"/><rect x="161" y="34" width="35" height="116" fill="#AEB9C9"/><rect x="156" y="34" width="6" height="116" fill="#5B6674"/><rect x="135" y="14" width="50" height="12" rx="4" fill="${ACC}"/><rect x="20" y="60" width="40" height="90" rx="4" fill="#26395C"/><rect x="260" y="60" width="40" height="90" rx="4" fill="#26395C"/></svg>`,
+"Sport Club":`<svg class="bg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#2E7D53"/><rect width="320" height="70" fill="#1E3A66"/><circle cx="160" cy="135" r="40" fill="none" stroke="#EDE6D2" stroke-width="4"/><line x1="160" y1="70" x2="160" y2="200" stroke="#EDE6D2" stroke-width="4"/><rect x="10" y="80" width="14" height="70" fill="#EDE6D2"/><rect x="10" y="80" width="60" height="8" fill="#EDE6D2"/><circle cx="270" cy="30" r="14" fill="#FFE9A8"/></svg>`,
+"Supermarket":`<svg class="bg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#3A4E78"/><rect y="160" width="320" height="40" fill="#DCD6C8"/><g><rect x="20" y="30" width="120" height="120" rx="6" fill="#4E6899"/><rect x="30" y="45" width="100" height="10" fill="#2B4066"/><rect x="30" y="75" width="100" height="10" fill="#2B4066"/><rect x="30" y="105" width="100" height="10" fill="#2B4066"/><g font-size="16"><text x="34" y="42">🥫🥫🧃</text><text x="34" y="72">🍎🍌🍊</text><text x="34" y="102">🍪🍫🥤</text></g></g><rect x="200" y="30" width="100" height="120" rx="6" fill="#4E6899"/><rect x="210" y="45" width="80" height="10" fill="#2B4066"/><rect x="210" y="75" width="80" height="10" fill="#2B4066"/><g font-size="16"><text x="214" y="42">🧀🥛</text><text x="214" y="72">🍞🥐</text></g></svg>`,
+"Playground":`<svg class="bg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#7BB7E0"/><rect y="150" width="320" height="50" fill="#D9B26A"/><circle cx="50" cy="40" r="18" fill="#FFE9A8"/><path d="M200 60 L200 150 L260 150 Z" fill="#F26D6D"/><rect x="196" y="40" width="10" height="112" fill="#C74E4E"/><path d="M206 50 q40 10 54 100" stroke="#FFC93C" stroke-width="14" fill="none"/><rect x="40" y="70" width="8" height="80" fill="#5B6674"/><rect x="110" y="70" width="8" height="80" fill="#5B6674"/><line x1="44" y1="72" x2="114" y2="72" stroke="#5B6674" stroke-width="8"/><line x1="70" y1="76" x2="70" y2="120" stroke="#333" stroke-width="3"/><line x1="90" y1="76" x2="90" y2="120" stroke="#333" stroke-width="3"/><rect x="62" y="120" width="36" height="8" rx="3" fill="#C0653F"/></svg>`,
+"Swimming Pool":`<svg class="bg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#BFD9EA"/><rect y="90" width="320" height="110" fill="#3E9BD6"/><path d="M0 100 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#BFE6F7" stroke-width="5" fill="none"/><path d="M0 140 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#BFE6F7" stroke-width="5" fill="none" opacity=".6"/><rect x="280" y="60" width="8" height="80" rx="4" fill="#DDD"/><rect x="300" y="60" width="8" height="80" rx="4" fill="#DDD"/><line x1="280" y1="80" x2="308" y2="80" stroke="#DDD" stroke-width="6"/><line x1="280" y1="105" x2="308" y2="105" stroke="#DDD" stroke-width="6"/><rect x="0" y="86" width="320" height="8" fill="#EDE6D2"/></svg>`,
+};
+
+/* =============== BEHAVIOR → ANIMATION =============== */
+const ANIMS=[
+ [/hit|push|bang|pull|punch|bump/i, "a-impact", "boom","💥"],
+ [/throw|splash|spit|rip/i,        "a-fling",  "boom","💥"],
+ [/scream|cry|angry|refuse|shout|quit|laugh|upset|blame/i,"a-panic","waves","😖"],
+ [/run|chase|skip the|cut the/i,   "a-zoom",   null,null],
+ [/grab|take|squeeze|open it|open the boxes|pull items|drag|keep it|keep playing|block/i,"a-grab",null,null],
+ [/climb|jump|ride|play on|press all/i,"a-climb",null,null],
+ [/hide|walk away silent|look away|leave (it|clothes|without)|go with the stranger|go alone|pee/i,"a-sneak",null,null],
+ [/say|ask|tell|hello|thank|excuse|okay/i,"a-talk","chat","💬"],
+ [/share|help|hold|give|pass|clap|hug|let people/i,"a-kind","heart","💛"],
+ [/wait|listen|stand|stay|stop|look first|look with|walk|breath|one step|one more/i,"a-calm",null,null],
+ [/put|wash|brush|clean|close|shower|press my|press one|pay|drink|dig|use|knock|raise|get up|try|shower/i,"a-tidy",null,null],
+];
+function animFor(label){
+  for(const [re,cls,fx,fxEm] of ANIMS){ if(re.test(label)) return {cls,fx,fxEm}; }
+  return {cls:"a-calm",fx:null,fxEm:null};
+}
+const HAPPY=/say|ask|wait|share|help|hold|give|pass|clap|hug|walk|listen|stand|stay|stop|look|breath|put|wash|brush|clean|close|shower|press (my|one)|pay|drink|dig|use|knock|raise|get up|try|okay|one more|let people|thank|hello|excuse/i;
+
+/* =============== VOICE =============== */
+function stopVoice(){ if("speechSynthesis" in window) speechSynthesis.cancel(); }
+let voiceOn = true;
+function speak(text, slow){
+  if(!voiceOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = slow?0.62:0.72; u.pitch = 1.05;
+  const v = speechSynthesis.getVoices().find(v=>/en(-|_)(US|GB)/i.test(v.lang));
+  if(v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window){ speechSynthesis.getVoices(); }
+
+/* =============== STATE =============== */
+let state={ctx:0,idx:0,points:0,streak:0,stars:{},order:null,firstTry:true};
+DATA.forEach((c,i)=>state.stars[i]=0);
+const app=document.getElementById("app");
+const shuffle=a=>a.sort(()=>Math.random()-0.5);
+const totalStars=()=>Object.values(state.stars).reduce((a,b)=>a+b,0);
+function rank(){
+  const s=totalStars();
+  if(s>=100)return["🏆","BALEEGH THE LEGEND"];
+  if(s>=80)return["🌟","SUPER BALEEGH"];
+  if(s>=50)return["⭐","HERO BALEEGH"];
+  if(s>=20)return["🦸","SIDEKICK BALEEGH"];
+  return["🥉","CADET BALEEGH"];
+}
+
+/* =============== HOME =============== */
+function renderHome(){
+  const [rEm,rNm]=rank();
+  app.innerHTML=`
+  <div class="hero-head">
+    <h1 class="disp">BALEEGH<br><span style="font-size:34px;color:var(--ink)">HERO CHOICES</span></h1>
+    <p>Baleegh, tap the hero choice!</p>
+  </div>
+  <div class="rankbar">
+    <div class="pill rank">${rEm} ${rNm}</div>
+    <div class="pill">⭐ ${totalStars()}/100</div>
+    <div class="pill">💥 ${state.points}</div>
+    <button class="voicebtn" onclick="toggleVoice()">${voiceOn?"🔊 Voice ON":"🔇 Voice OFF"}</button>
+  </div>
+  <div class="ctx-grid">
+    ${DATA.map((c,i)=>`
+      <button class="ctx-tile ${state.stars[i]===c.s.length?'done':''}" onclick="startCtx(${i})">
+        <span class="em">${c.icon}</span><span class="nm">${c.name}</span>
+        <span class="st">⭐ ${state.stars[i]}/${c.s.length}</span>
+      </button>`).join("")}
+  </div>`;
+}
+function toggleVoice(){ voiceOn=!voiceOn; if(!voiceOn) stopVoice(); renderHome(); }
+
+/* =============== PLAY =============== */
+function startCtx(i){ state.ctx=i; state.idx=0; nextSituation(); }
+function nextSituation(){
+  state.firstTry=true;
+  const s=DATA[state.ctx].s[state.idx];
+  state.order=shuffle([{k:"r",em:s.r[0],lb:s.r[1],why:s.r[2]},{k:"w",em:s.w[0],lb:s.w[1],why:s.w[2]}]);
+  renderPlay();
+  speak(s.t+" ... What does Baleegh do?");
+}
+function stageHTML(c){
+  const {cls,fx,fxEm}=animFor(c.lb);
+  const mood = HAPPY.test(c.lb)?"🙂":"😟";
+  const props=[...c.em].filter(ch=>!/\s/.test(ch)).join("");
+  return `<div class="stage">
+    ${BG[DATA[state.ctx].name]}
+    <span class="actor hero-actor ${cls}">🦸<span class="mood">${mood}</span><span class="ntag">BALEEGH</span></span>
+    <span class="actor props ${cls==="a-fling"?"a-fling":""}">${props}</span>
+    ${fx?`<span class="fx ${fx}">${fxEm}</span>`:""}
+  </div>`;
+}
+function renderPlay(){
+  const ctx=DATA[state.ctx], s=ctx.s[state.idx];
+  const pct=Math.round((state.idx/ctx.s.length)*100);
+  app.innerHTML=`
+  <div class="topbar">
+    <button class="backbtn" onclick="goHome()">◀</button>
+    <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="starcount">⭐ ${state.stars[state.ctx]}</div>
+    <button class="voicebtn" onclick="toggleVoicePlay()">${voiceOn?"🔊":"🔇"}</button>
+  </div>
+  <div class="situ-title">
+    <p class="ctxname">${ctx.icon} ${ctx.name} — ${state.idx+1} of ${ctx.s.length}</p>
+    <h2>${s.t}</h2>
+    <button class="hearbtn" onclick="hearAgain()">🔊 Hear it</button>
+  </div>
+  <div class="choices">
+    ${state.order.map((c,i)=>`
+      <button class="choice" id="ch${i}" onclick="pick(${i})">
+        ${stageHTML(c)}
+        <span class="lb">${c.lb}<span class="tap">TAP TO CHOOSE</span></span>
+      </button>`).join("")}
+  </div>
+  <p class="hintline">What does Baleegh do? Tap one!</p>`;
+}
+function toggleVoicePlay(){ voiceOn=!voiceOn; if(!voiceOn) stopVoice(); renderPlay(); }
+function hearAgain(){
+  const s=DATA[state.ctx].s[state.idx];
+  const opts=state.order.map(c=>c.lb).join(", ... or ... ");
+  speak(s.t+" ... "+opts+". ... What does Baleegh do?", true);
+}
+
+const PRAISE=["SUPER!","AMAZING!","WOW!","FANTASTIC!","INCREDIBLE!","CHAMPION!"];
+function pick(i){
+  const c=state.order[i];
+  if(c.k==="r"){
+    const gained=state.firstTry?2:1;
+    state.points+=gained; state.streak+=1;
+    state.stars[state.ctx]=Math.max(state.stars[state.ctx],state.idx+1);
+    showSplash(true,c,gained);
+  }else{
+    state.firstTry=false; state.streak=0;
+    const right=state.order.find(x=>x.k==="r");
+    showSplash(false,c,0,right);
+  }
+}
+function showSplash(good,c,gained,right){
+  const word = good ? PRAISE[Math.floor(Math.random()*PRAISE.length)] : "NOT THIS ONE";
+  const whyText = good ? c.why : c.why+" Baleegh's choice: "+right.lb+".";
+  const streakTxt = good&&state.streak>=3 ? `🔥 ${state.streak} in a row!` : "";
+  const conf = good ? Array.from({length:18},(_,i)=>
+    `<span class="confetti" style="left:${5+Math.random()*90}%;animation-delay:${Math.random()*1.2}s">${["🎉","⭐","💛","✨"][i%4]}</span>`).join("") : "";
+  const ov=document.createElement("div");
+  ov.className="overlay";
+  ov.innerHTML=`
+  <div class="splash ${good?'good':'bad'}">${conf}
+    <div class="face">${good?"🦸✨":"🦸🙈"}</div>
+    <div class="word">${good?"✔ "+word:"✘ "+word}</div>
+    <p class="why">${whyText}</p>
+    ${good?`<div class="streak">${"⭐".repeat(gained)} +${gained} ${streakTxt}</div>`:""}
+    <button class="btn" onclick="closeSplash(${good})">${good?"Next ▶":"Try again"}</button>
+  </div>`;
+  document.body.appendChild(ov);
+  speak(good ? word+"! ... "+c.why+" Baleegh, you are a hero!" : "Hmm, not this one. ... "+whyText, !good);
+}
+function closeSplash(good){
+  stopVoice();
+  document.querySelector(".overlay").remove();
+  if(good){
+    state.idx+=1;
+    if(state.idx>=DATA[state.ctx].s.length) renderFinish();
+    else nextSituation();
+  }else{
+    state.order.forEach((c,i)=>{
+      const el=document.getElementById("ch"+i);
+      if(c.k==="w") el.classList.add("out"); else el.classList.add("pulse");
+    });
+    document.querySelector(".hintline").textContent="Tap the hero choice!";
+  }
+}
+
+/* =============== FINISH =============== */
+function renderFinish(){
+  const ctx=DATA[state.ctx];
+  const conf=Array.from({length:24},(_,i)=>
+    `<span class="confetti" style="left:${Math.random()*95}%;animation-delay:${Math.random()*1.4}s">${["🎉","⭐","🏆","✨"][i%4]}</span>`).join("");
+  app.innerHTML=`
+  <div class="finish">${conf}
+    <div class="big">${ctx.icon}🏆</div>
+    <h2>BALEEGH — ${ctx.name.toUpperCase()} HERO!</h2>
+    <p>You finished all ${ctx.s.length} situations.</p>
+    <p>⭐ ${totalStars()}/100 &nbsp; 💥 ${state.points} points</p>
+    <p>${rank()[0]} Rank: ${rank()[1]}</p>
+    <button class="btn" onclick="goHome()">Back to the map ▶</button>
+  </div>`;
+  speak("Amazing! Baleegh is the "+ctx.name+" hero! "+rank()[1]+"!");
+}
+function goHome(){ stopVoice(); renderHome(); }
+renderHome();
+</script>
+</body>
+</html>
